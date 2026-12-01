@@ -38,8 +38,6 @@
     display: grid; place-items: center; font-size: 32px; margin: 0 auto 18px; }
   .done blockquote { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin: 28px 0;
     padding: 18px 22px; text-align: left; white-space: pre-wrap; }
-  .link { background: none; color: var(--accent-2); padding: 0; font-weight: 500; text-decoration: underline; }
-  .link:hover:not(:disabled) { background: none; }
   @media (max-width: 640px) { h1 { font-size: 30px; } main { padding-top: 48px; } }
 </style>
 </head>
@@ -116,9 +114,7 @@ $('form').addEventListener('submit', async (ev) => {
     localStorage.removeItem(DRAFT_KEY);
     $('app').innerHTML = `<div class="done"><div class="check">✓</div>
       <h1>Locked in, ${esc(d.name.split(' ')[0])}.</h1>
-      <blockquote>${esc(d.prediction)}</blockquote>
-      <p class="lede">We'll revisit these at the end of 2027.</p>
-      <button class="link" type="button" onclick="location.reload()">Submit another prediction</button></div>`;
+      <blockquote>${esc(d.prediction)}</blockquote></div>`;
     window.scrollTo(0, 0);
   } catch (err) {
     $('submit').disabled = false;
