@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AI in 2027: Your Prediction</title>
+<style>
+  :root {
+    --bg: #0e0f13; --panel: #171920; --line: #2a2d38; --text: #ecedf1; --muted: #9a9eab;
+    --accent: #ff4f4f; --accent-2: #ff7a59; --ok: #3ccf91;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 72px 20px 80px; }
+  .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+  h1 { font-size: 40px; line-height: 1.1; margin: 10px 0 14px; }
+  .lede { color: var(--muted); font-size: 18px; margin: 0 0 36px; }
+  .field { margin-bottom: 24px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .hint { color: var(--muted); font-size: 14px; margin: -2px 0 8px; }
+  input[type=text], textarea {
+    width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 14px; font: inherit; resize: vertical; }
+  textarea { min-height: 180px; }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,79,79,.18); }
+  .count { color: var(--muted); font-size: 12px; text-align: right; margin-top: 4px; }
+  .hp { position: absolute; left: -9999px; }
+  .actions { display: flex; align-items: center; gap: 16px; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 13px 24px;
+    font: 600 15px/1 inherit; font-family: inherit; cursor: pointer; }
+  button:hover:not(:disabled) { background: #ff3a3a; }
+  button:disabled { opacity: .5; cursor: default; }
+  .status { font-size: 14px; color: var(--accent-2); }
+  .done { text-align: center; padding-top: 60px; }
+  .done .check { width: 64px; height: 64px; border-radius: 50%; background: rgba(60,207,145,.15); color: var(--ok);
+    display: grid; place-items: center; font-size: 32px; margin: 0 auto 18px; }
+  .done blockquote { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin: 28px 0;
+    padding: 18px 22px; text-align: left; white-space: pre-wrap; }
+  .link { background: none; color: var(--accent-2); padding: 0; font-weight: 500; text-decoration: underline; }
+  .link:hover:not(:disabled) { background: none; }
+  @media (max-width: 640px) { h1 { font-size: 30px; } main { padding-top: 48px; } }
+</style>
+</head>
+<body>
+<main id="app">
+  <div class="eyebrow">Arcade · Predictions</div>
+  <h1>What will AI look like in 2027?</h1>
+  <p class="lede">Make your call. Bold, specific, or both. We'll look back at these at the end of next year and see who saw it coming.</p>
+
+  <form id="form" novalidate>
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="field">
+      <label for="name">Your name</label>
+      <input type="text" id="name" name="name" autocomplete="name" maxlength="200" required>
+    </div>
+    <div class="field">
+      <label for="prediction">Your prediction for AI in 2027</label>
+      <div class="hint">One prediction or a few. Specific ones are more fun to grade.</div>
+      <textarea id="prediction" name="prediction" maxlength="5000" required></textarea>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="actions">
+      <button id="submit" type="submit">Submit prediction</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+  </form>
+</main>
+
+<script>
+// Paste the Apps Script web app URL (ends in /exec) here. See apps-script.gs for setup.
+const SCRIPT_URL = '';
+
+const DRAFT_KEY = 'arcade-ai-predictions-2027-draft';
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function updateCount() {
+  const n = $('prediction').value.trim().split(/\s+/).filter(Boolean).length;
+  $('count').textContent = n ? `${n} word${n === 1 ? '' : 's'}` : '';
+}
+
+try {
+  const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}');
+  if (d.name) $('name').value = d.name;
+  if (d.prediction) $('prediction').value = d.prediction;
+} catch (e) {}
+updateCount();
+
+$('form').addEventListener('input', () => {
+  updateCount();
+  $('status').textContent = '';
+  localStorage.setItem(DRAFT_KEY, JSON.stringify({ name: $('name').value, prediction: $('prediction').value }));
+});
+
+$('form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const d = {
+    name: $('name').value.trim(),
+    prediction: $('prediction').value.trim(),
+    website: document.querySelector('[name=website]').value,
+  };
+  const status = $('status');
+  if (!d.name) { status.textContent = 'Add your name.'; $('name').focus(); return; }
+  if (!d.prediction) { status.textContent = 'Add your prediction.'; $('prediction').focus(); return; }
+  if (!SCRIPT_URL) { status.textContent = 'Not connected yet: SCRIPT_URL is empty.'; return; }
+
+  $('submit').disabled = true;
+  status.textContent = 'Sending…';
+  try {
+    // text/plain avoids a CORS preflight, which Apps Script can't answer.
+    const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || 'Save failed');
+    localStorage.removeItem(DRAFT_KEY);
+    $('app').innerHTML = `<div class="done"><div class="check">✓</div>
+      <h1>Locked in, ${esc(d.name.split(' ')[0])}.</h1>
+      <blockquote>${esc(d.prediction)}</blockquote>
+      <p class="lede">We'll revisit these at the end of 2027.</p>
+      <button class="link" type="button" onclick="location.reload()">Submit another prediction</button></div>`;
+    window.scrollTo(0, 0);
+  } catch (err) {
+    $('submit').disabled = false;
+    status.textContent = "Couldn't send. Your text is saved here; try again.";
+    console.error(err);
+  }
+});
+</script>
+</body>
+</html>
